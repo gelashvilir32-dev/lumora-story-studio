@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LUMORA — შენი ფანტაზია. შენი სერიალი. შექმენი ისტორიები, პერსონაჟები და ეპიზოდები.">
+<title>LUMORA — შენი ფანტაზია. შენი სერიალი.</title>
+<style>
+:root{--bg:#0c0a18;--panel:#151226;--panel2:#1c1731;--text:#f5f1ff;--muted:#aaa2c4;--line:#302746;--violet:#9b75ff;--pink:#d18bff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#30204f 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,5vw,64px);border-bottom:1px solid #ffffff10;position:sticky;top:0;background:#0c0a18eF;backdrop-filter:blur(12px);z-index:5}
+.logo{font-size:24px;font-weight:800;letter-spacing:3px}.logo span{color:var(--pink)}nav{display:flex;gap:18px;align-items:center}nav a{color:var(--muted);text-decoration:none;font-size:14px}.btn{background:linear-gradient(120deg,#8055ed,#c07bfa);color:white;border:0;border-radius:12px;padding:12px 17px;font-weight:700;cursor:pointer}.btn.secondary{background:#251d3b;border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1120px;margin:auto;padding:40px 22px}.hero{padding:55px 0 40px;max-width:780px}.eyebrow{color:#d4b4ff;letter-spacing:2px;font-size:12px;font-weight:800}.hero h1{font-size:clamp(36px,7vw,68px);line-height:1.05;margin:15px 0}.hero h1 em{font-style:normal;color:#c49aff}.hero p{color:var(--muted);font-size:17px;line-height:1.7;max-width:640px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:22px}.card h3{margin:8px 0}.card p{color:var(--muted);line-height:1.6;font-size:14px}.icon{font-size:26px}.workspace{display:grid;grid-template-columns:340px 1fr;gap:20px;margin-top:35px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}.panel h2{margin-top:0;font-size:20px}label{display:block;color:var(--muted);font-size:13px;margin:15px 0 7px}input,textarea,select{width:100%;border-radius:10px;border:1px solid var(--line);background:#0e0b1c;color:var(--text);padding:12px;font:inherit}textarea{min-height:110px;resize:vertical}select{cursor:pointer}.hint{font-size:12px;color:var(--muted);line-height:1.6}.output{min-height:320px;color:var(--muted);line-height:1.65}.output h3,.output h4{color:var(--text)}.projectlist{display:flex;gap:8px;flex-wrap:wrap}.project{background:#211a36;border:1px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;color:var(--text)}.project small{display:block;color:var(--muted)}.empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:16px}.footer{padding:30px 20px;text-align:center;color:var(--muted);font-size:12px;border-top:1px solid #ffffff10}.notice{border:1px solid #6e55a5;background:#211a36;padding:12px;border-radius:12px;color:#d8c9ff;font-size:13px;line-height:1.5;margin:12px 0}.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tools input{flex:1;min-width:180px}.smallbtn{padding:8px 11px;border-radius:9px;font-size:12px}.project-actions{display:flex;gap:6px;margin-top:8px}.project-actions button{font-size:11px;padding:6px 8px}.character-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}.character-card{background:#211a36;border:1px solid var(--line);border-radius:13px;padding:14px}.character-card p{color:var(--muted);font-size:13px;line-height:1.5}.status{color:#bca6ff;font-size:12px;min-height:18px}
+@media(max-width:800px){.cards{grid-template-columns:1fr}.workspace{grid-template-columns:1fr}header{padding:16px}nav a{display:none}.hero{padding:30px 0}}
+</style>
+</head>
+<body>
+<header><div class="logo">LUM<span>O</span>RA</div><nav><a href="#studio">Studio</a><a href="#projects">ჩემი პროექტები</a><a href="#characters">პერსონაჟები</a><a href="#media">მედია სტუდია</a><a href="#ai-image">AI სურათები</a><a href="#about">ჩვენ შესახებ</a><button class="btn secondary" onclick="scrollToStudio()">დაწყება</button></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">AI STORY & MINI-SERIES STUDIO</div><h1>შენი ფანტაზია.<br><em>შენი სერიალი.</em></h1><p>შექმენი ისტორიები, გმირები და ეპიზოდები. LUMORA არის სივრცე, სადაც შენი იდეა სერიალის სამყაროდ იქცევა.</p><button class="btn" onclick="scrollToStudio()">შექმენი შენი ისტორია ✦</button></section>
+<section class="cards"><article class="card"><div class="icon">✍️</div><h3>Story Studio</h3><p>იდეიდან სიუჟეტამდე — მოიფიქრე ისტორია, ჟანრი და ეპიზოდები.</p></article><article class="card"><div class="icon">🎭</div><h3>Character Studio</h3><p>შექმენი გმირები, მათი ხასიათი, მიზნები და ურთიერთობები.</p></article><article class="card"><div class="icon">🎬</div><h3>Mini-Series</h3><p>შეინახე პროექტები და განაგრძე საკუთარი სერიალის განვითარება.</p></article></section>
+<section id="studio" class="workspace"><aside class="panel"><h2>ახალი სერიალის იდეა</h2><label>სერიალის სახელი (არასავალდებულო)</label><input id="title" placeholder="მაგ. საიდუმლო ზაფხული"><label>შენი იდეა</label><textarea id="idea" placeholder="მოყევი, რაზე გინდა იყოს შენი სერიალი..."></textarea><label>ჟანრი</label><select id="genre"><option>დრამა</option><option>რომანტიკა</option><option>კომედია</option><option>ფანტასტიკა</option><option>საიდუმლო / დეტექტივი</option><option>თრილერი</option><option>სკოლის ისტორია</option><option>შერეული</option></select><label>მთავარი გმირი</label><input id="hero" placeholder="სახელი და მოკლე აღწერა"><label>ეპიზოდების რაოდენობა</label><select id="count"><option value="3">3 ეპიზოდი</option><option value="5" selected>5 ეპიზოდი</option><option value="8">8 ეპიზოდი</option></select><button class="btn" style="width:100%;margin-top:18px" onclick="createStory()">შექმნა ✦</button><p id="draftStatus" class="status"></p><p class="hint">ეს პირველი დემო ქმნის სტრუქტურირებულ მონახაზს ლოკალურად. ჯერ არ არის დაკავშირებული ნამდვილ AI API-სთან.</p></aside>
+<div class="panel"><h2>Story Workspace</h2><div id="output" class="output"><div class="empty"><h3>შენი ისტორია აქ დაიწყება</h3><p>შეავსე იდეა მარცხნივ და შექმენი პირველი სერიალის მონახაზი.</p></div></div></div></section>
+<section id="projects" class="panel" style="margin-top:20px"><h2>ჩემი პროექტები</h2><div class="tools"><input id="projectSearch" placeholder="მოძებნე პროექტი..." oninput="renderProjects()"><button class="btn secondary smallbtn" onclick="exportBackup()">სრული ასლის ჩამოტვირთვა</button><button class="btn secondary smallbtn" onclick="document.getElementById('backupFile').click()">ასლის აღდგენა</button><input id="backupFile" type="file" accept="application/json,.json" hidden onchange="importBackup(event)"></div><div id="projectsList" class="projectlist"></div><p class="hint">პროექტები ამ მოწყობილობის ბრაუზერში ინახება. სხვა მოწყობილობაზე ჯერ არ სინქრონდება.</p></section>
+<section id="characters" class="panel" style="margin-top:20px">
+<h2>🎭 ჩემი პერსონაჟები</h2><p class="hint">შექმენი პერსონაჟი ერთხელ და გამოიყენე სხვადასხვა ისტორიაში. მონაცემები ამ ბრაუზერში ინახება.</p>
+<div class="workspace" style="grid-template-columns:1fr 1fr;margin-top:12px">
+<div><label>პერსონაჟის სახელი</label><input id="charName" placeholder="მაგ. სტელა"><label>ასაკი</label><input id="charAge" placeholder="მაგ. 19"><label>ხასიათი</label><input id="charTrait" placeholder="მაგ. მხიარული, ჯიუტი, ერთგული"><label>გარეგნობა</label><textarea id="charLook" placeholder="აღწერე თმა, თვალები, ჩაცმულობა..."></textarea><label>ისტორიაში როლი</label><input id="charRole" placeholder="მაგ. მთავარი გმირი"><button class="btn" style="margin-top:14px" onclick="saveCharacter()">პერსონაჟის შენახვა ✦</button><p id="charStatus" class="status"></p></div>
+<div><h3>შენახული პერსონაჟები</h3><div id="charactersList" class="character-grid"></div></div></div>
+</section>
+
+<section id="media" class="panel" style="margin-top:20px">
+<h2>🖼️ Media Studio — სურათები და ვიდეო</h2>
+<p class="hint">ატვირთე შენი სურათები და ვიდეოები, შეინახე ამ მოწყობილობაზე და შექმენი მარტივი ვიდეო-სლაიდშოუ. ფაილები ინახება ამ ბრაუზერის საცავში და ავტომატურად არ იტვირთება ინტერნეტში.</p>
+<div class="workspace" style="grid-template-columns:1fr 1fr;margin-top:12px">
+<div>
+<h3>ფაილების დამატება</h3>
+<label>სურათების ატვირთვა</label><input id="imageUpload" type="file" accept="image/*" multiple onchange="addMediaFiles(event,'image')">
+<label>ვიდეოების ატვირთვა</label><input id="videoUpload" type="file" accept="video/*" multiple onchange="addMediaFiles(event,'video')">
+<p class="hint">დიდი ვიდეოები ბევრ მეხსიერებას იკავებს. თუ ბრაუზერი საცავს ვერ გამოყოფს, შეინახე ვიდეო ტელეფონში და ატვირთე უფრო პატარა ფაილი.</p>
+<div id="mediaStatus" class="status"></div>
+</div>
+<div>
+<h3>სერიალის ყდის შექმნა</h3>
+<label>სათაური</label><input id="coverTitle" placeholder="მაგ. საიდუმლო ზაფხული">
+<label>მოკლე ქვესათაური</label><input id="coverSubtitle" placeholder="ახალი ისტორია იწყება...">
+<button class="btn" style="margin-top:12px" onclick="makeCover()">ყდის შექმნა და ჩამოტვირთვა</button>
+<p class="hint">ეს არის დიზაინის გენერატორი და არა AI სურათის გენერაცია.</p>
+</div>
+</div>
+<h3 style="margin-top:24px">ჩემი მედია ბიბლიოთეკა</h3><div id="mediaGallery" class="character-grid"><p class="hint">ჯერ ფაილები არ დაგიმატებია.</p></div>
+<div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px">
+<h3>🎞️ სურათებიდან ვიდეოს შექმნა</h3>
+<p class="hint">აირჩიე ატვირთული სურათები და შექმენი ჩამოსატვირთი WebM ვიდეო-სლაიდშოუ. ვიდეოში თითოეული სურათი დაახლოებით 3 წამით გამოჩნდება.</p>
+<label>სლაიდშოუს ხანგრძლივობა თითო სურათზე</label><select id="slideDuration"><option value="2">2 წამი</option><option value="3" selected>3 წამი</option><option value="5">5 წამი</option></select>
+<button class="btn" onclick="makeSlideshow()">ვიდეოს შექმნა და ჩამოტვირთვა</button><p id="videoStatus" class="status"></p>
+</div>
+</section>
+
+
+<section id="ai-image" class="panel" style="margin-top:20px">
+<h2>✨ AI Image Studio — სურათების გენერაცია</h2>
+<p class="hint">აღწერე სასურველი სურათი ქართულად ან ინგლისურად. LUMORA შექმნის სურათს Cloudflare Workers AI-ის მეშვეობით, თუ საიტზე AI სერვისი ჩართულია.</p>
+<label>რა სურათის შექმნა გინდა?</label>
+<textarea id="aiImagePrompt" maxlength="1800" placeholder="მაგ. ზღაპრული სკოლის ეზო მზის ჩასვლისას, იასამნისფერი ყვავილები, კინემატოგრაფიული სტილი..."></textarea>
+<div class="tools">
+<select id="aiImageSize" style="max-width:190px"><option value="square">კვადრატული</option><option value="portrait">პორტრეტი</option><option value="landscape">ჰორიზონტალური</option></select>
+<button class="btn" id="aiGenerateBtn" onclick="generateAIImage()">სურათის შექმნა ✦</button>
+</div>
+<p id="aiImageStatus" class="status" aria-live="polite"></p>
+<div id="aiImageResult" style="margin-top:12px"></div>
+<p class="hint">უფასო გამოყენებას აქვს დღიური ლიმიტი. სურათის შექმნა იმუშავებს მხოლოდ მას შემდეგ, რაც ეს ვერსია Cloudflare Worker-ზე აიტვირთება და Workers AI binding ჩაირთვება.</p>
+</section>
+
+<section id="about" style="padding:30px 0"><h2>LUMORA-ს დასაწყისი</h2><p style="color:var(--muted);line-height:1.7">ეს არის პირველი უფასო სამუშაო ვერსია. პლატფორმა ეტაპობრივად დაემატება: AI პერსონაჟები, სცენების ვიზუალიზაცია, ხმა, ვიდეო და ფასიანი კრედიტები.</p></section>
+</main><footer class="footer">LUMORA · შენი ფანტაზია. შენი სერიალი. · V3 Media Studio</footer>
+<script>
+const templates={
+"დრამა":["გმირის ცხოვრება მოულოდნელად იცვლება და ის იძულებულია, საკუთარ წარსულსა და არჩევანს დაუპირისპირდეს.","ახალი აღმოჩენა ურთიერთობებს ამძაფრებს და გმირებს რთული გადაწყვეტილებებისკენ უბიძგებს.","სიმართლე ნელ-ნელა იკვეთება, თუმცა მისი მიღება ყველასთვის მარტივი არ არის."],
+"რომანტიკა":["ორი ადამიანი შემთხვევით ხვდება ერთმანეთს, მაგრამ მათი განსხვავებული სამყაროები ურთიერთობას ართულებს.","გრძნობები ძლიერდება, როცა გაუგებრობა და მოულოდნელი გარემოებები გზაზე ჩნდება.","გმირები არჩევანის წინაშე დგებიან: დაიცვან საკუთარი შიში თუ მისცენ სიყვარულს შანსი."],
+"კომედია":["ერთი პატარა შეცდომა მოვლენების სასაცილო ჯაჭვს იწვევს.","გმირები ცდილობენ პრობლემის გამოსწორებას, მაგრამ ყველაფერი უფრო აბსურდული ხდება.","მოულოდნელი გამოსავალი ყველას ახალ გაკვეთილს აძლევს."],
+"ფანტასტიკა":["გმირი აღმოაჩენს უცნაურ შესაძლებლობას, რომელიც მის სამყაროს ცვლის.","ახალი ძალის გამოყენებას თავისი წესები და საფრთხეები ახლავს.","გმირი აღმოაჩენს, რომ სამყაროს ბედი მის არჩევანზეა დამოკიდებული."],
+"საიდუმლო / დეტექტივი":["უცნაური მოვლენა კითხვებს აჩენს, რომელთა პასუხებიც თითქოს ერთმანეთთან არ არის დაკავშირებული.","გმირი მინიშნებებს აგროვებს და ახლობლებისგან მოულოდნელ საიდუმლოებს იგებს.","მტკიცებულებები ახალ მიმართულებას აჩვენებს და მთავარი საიდუმლო უფრო ახლოს მოდის."],
+"თრილერი":["გმირი საფრთხის ნიშნებს ამჩნევს, თუმცა ვერ ხვდება, ვის ენდოს.","დროის წნეხი და ახალი ფაქტები სიტუაციას უფრო სახიფათოს ხდის.","გმირი რისკავს, რათა სიმართლე გამოავლინოს."],
+"სკოლის ისტორია":["ახალი მოსწავლე გარემოს შეცვლის და მეგობრობისა თუ კონკურენციის ახალი დინამიკა იწყება.","კლასის საიდუმლო და ურთიერთობები მოვლენებს მოულოდნელად ცვლის.","გმირები სწავლობენ, რომ ყველაზე რთული გამოცდა საკუთარ თავთან არის."],
+"შერეული":["მოულოდნელი ამბავი გმირებს ახალი თავგადასავლისკენ უბიძგებს.","მეგობრობა, დაძაბულობა და იუმორი ერთმანეთს ერწყმის, როცა პრობლემა იზრდება.","გმირები პოულობენ გამოსავალს, თუმცა ისტორია ახალ კითხვას ტოვებს."]
+};
+function createStory(){
+ const idea=document.getElementById('idea').value.trim();if(!idea){alert('ჯერ შენი იდეა ჩაწერე.');return}
+ const title=document.getElementById('title').value.trim()||'ჩემი სერიალი', genre=document.getElementById('genre').value, hero=document.getElementById('hero').value.trim()||'მთავარი გმირი', count=+document.getElementById('count').value;
+ const arr=templates[genre]||templates['შერეული'];let eps='';
+ for(let i=1;i<=count;i++){let txt=arr[(i-1)%arr.length];if(i===1)txt=arr[0];eps+=`<h4>ეპიზოდი ${i} — ${['დასაწყისი','გადაწყვეტილება','ახალი საიდუმლო','გარდატეხა','სიმართლე','სირთულე','არჩევანი','დასასრული'][i-1]||'გაგრძელება'}</h4><p>${txt}</p>`}
+ const html=`<h3>${esc(title)}</h3><p><b>ჟანრი:</b> ${esc(genre)} · <b>მთავარი გმირი:</b> ${esc(hero)}</p><h4>საწყისი იდეა</h4><p>${esc(idea)}</p><h4>სიუჟეტის მონახაზი</h4><p>${esc(hero)} ამ ისტორიის ცენტრალური გმირია. ${esc(idea)} ჟანრის — ${esc(genre)} — ფარგლებში მოვლენები ვითარდება, გმირის არჩევანი კი სერიალის მთავარ მიმართულებას განსაზღვრავს.</p><h4>ეპიზოდები</h4>${eps}<button class="btn secondary" onclick="saveProject('${encodeURIComponent(title)}','${encodeURIComponent(idea)}','${encodeURIComponent(genre)}','${encodeURIComponent(hero)}','${count}')">პროექტის შენახვა</button>`;
+ document.getElementById('output').innerHTML=html;
+}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveProject(t,i,g,h,c){let arr=JSON.parse(localStorage.getItem('lumoraProjects')||'[]');arr.unshift({id:Date.now(),title:decodeURIComponent(t),idea:decodeURIComponent(i),genre:decodeURIComponent(g),hero:decodeURIComponent(h),count:+c,date:new Date().toLocaleDateString()});localStorage.setItem('lumoraProjects',JSON.stringify(arr));renderProjects();alert('პროექტი შენახულია ამ ბრაუზერში!')}
+function renderProjects(){
+ let arr=JSON.parse(localStorage.getItem('lumoraProjects')||'[]');
+ const q=(document.getElementById('projectSearch')?.value||'').toLowerCase();
+ arr=arr.map((p,i)=>({...p,_index:i})).filter(p=>(p.title+' '+p.genre+' '+p.idea).toLowerCase().includes(q));
+ document.getElementById('projectsList').innerHTML=arr.length?arr.map(p=>`<div class="project"><button class="project" style="border:0;padding:0;text-align:left" onclick="loadProject(${p._index})"><b>${esc(p.title)}</b><small>${esc(p.genre)} · ${esc(p.date||'')}</small></button><div class="project-actions"><button class="btn secondary" onclick="exportProject(${p._index})">ჩამოტვირთვა</button><button class="btn secondary" onclick="deleteProject(${p._index})">წაშლა</button></div></div>`).join(''):'<p class="hint">პროექტი ვერ მოიძებნა.</p>';
+}
+function loadProject(i){let arr=JSON.parse(localStorage.getItem('lumoraProjects')||'[]'),p=arr[i];document.getElementById('title').value=p.title;document.getElementById('idea').value=p.idea;document.getElementById('genre').value=p.genre;document.getElementById('hero').value=p.hero;document.getElementById('count').value=p.count;scrollToStudio()}
+function deleteProject(i){if(!confirm('ნამდვილად გსურს ამ პროექტის წაშლა?'))return;let a=JSON.parse(localStorage.getItem('lumoraProjects')||'[]');a.splice(i,1);localStorage.setItem('lumoraProjects',JSON.stringify(a));renderProjects()}
+function downloadJSON(data,name){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function exportProject(i){const p=JSON.parse(localStorage.getItem('lumoraProjects')||'[]')[i];if(p)downloadJSON(p,'lumora-project.json')}
+function exportBackup(){downloadJSON({app:'LUMORA',version:1,projects:JSON.parse(localStorage.getItem('lumoraProjects')||'[]'),characters:JSON.parse(localStorage.getItem('lumoraCharacters')||'[]'),draft:JSON.parse(localStorage.getItem('lumoraDraft')||'null')},'lumora-backup.json')}
+function importBackup(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.projects))throw 0;if(!confirm('აღდგენა ჩაანაცვლებს ამ ბრაუზერში არსებულ პროექტებსა და პერსონაჟებს. გავაგრძელოთ?'))return;localStorage.setItem('lumoraProjects',JSON.stringify(d.projects));localStorage.setItem('lumoraCharacters',JSON.stringify(Array.isArray(d.characters)?d.characters:[]));if(d.draft)localStorage.setItem('lumoraDraft',JSON.stringify(d.draft));renderProjects();renderCharacters();alert('სარეზერვო ასლი აღდგენილია!')}catch(x){alert('ეს LUMORA-ს სარეზერვო ფაილი არ არის.')}};r.readAsText(f);e.target.value=''}
+function saveCharacter(){const name=document.getElementById('charName').value.trim();if(!name){alert('პერსონაჟს სახელი მიუთითე.');return}const c={id:Date.now(),name,age:document.getElementById('charAge').value.trim(),trait:document.getElementById('charTrait').value.trim(),look:document.getElementById('charLook').value.trim(),role:document.getElementById('charRole').value.trim()};const a=JSON.parse(localStorage.getItem('lumoraCharacters')||'[]');a.unshift(c);localStorage.setItem('lumoraCharacters',JSON.stringify(a));['charName','charAge','charTrait','charLook','charRole'].forEach(k=>document.getElementById(k).value='');document.getElementById('charStatus').textContent='პერსონაჟი შენახულია ✓';renderCharacters()}
+function renderCharacters(){const a=JSON.parse(localStorage.getItem('lumoraCharacters')||'[]');document.getElementById('charactersList').innerHTML=a.length?a.map((c,i)=>`<article class="character-card"><b>${esc(c.name)}</b><p>${esc(c.age||'ასაკი უცნობია')} · ${esc(c.role||'როლი არაა მითითებული')}</p><p>${esc(c.trait||'')}<br>${esc(c.look||'')}</p><button class="btn secondary smallbtn" onclick="useCharacter(${i})">მთავარ გმირად გამოყენება</button> <button class="btn secondary smallbtn" onclick="removeCharacter(${i})">წაშლა</button></article>`).join(''):'<p class="hint">ჯერ პერსონაჟი არ შეგიქმნია.</p>'}
+function useCharacter(i){const c=JSON.parse(localStorage.getItem('lumoraCharacters')||'[]')[i];document.getElementById('hero').value=[c.name,c.trait].filter(Boolean).join(' — ');scrollToStudio()}
+function removeCharacter(i){const a=JSON.parse(localStorage.getItem('lumoraCharacters')||'[]');a.splice(i,1);localStorage.setItem('lumoraCharacters',JSON.stringify(a));renderCharacters()}
+function saveDraft(){const d={title:title.value,idea:idea.value,genre:genre.value,hero:hero.value,count:count.value};localStorage.setItem('lumoraDraft',JSON.stringify(d));const s=document.getElementById('draftStatus');if(s)s.textContent='შავი მონახაზი ავტომატურად ინახება ✓'}
+function restoreDraft(){try{const d=JSON.parse(localStorage.getItem('lumoraDraft')||'null');if(d)Object.keys(d).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=d[k]})}catch(e){}}
+
+// LUMORA Media Studio — IndexedDB keeps uploaded media separate from story text.
+const MEDIA_DB='lumoraMediaDB', MEDIA_STORE='files';
+function mediaDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(MEDIA_DB,1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(MEDIA_STORE))req.result.createObjectStore(MEDIA_STORE,{keyPath:'id',autoIncrement:true})};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+ });
+}
+async function addMediaFiles(ev,type){
+ const files=[...ev.target.files];if(!files.length)return;
+ const status=document.getElementById('mediaStatus');status.textContent='იტვირთება...';
+ try{
+  const db=await mediaDB();
+  for(const file of files){
+   if(type==='image'&&!file.type.startsWith('image/'))continue;
+   if(type==='video'&&!file.type.startsWith('video/'))continue;
+   await new Promise((resolve,reject)=>{
+    const tx=db.transaction(MEDIA_STORE,'readwrite');
+    tx.objectStore(MEDIA_STORE).add({name:file.name,type:file.type,kind:type,size:file.size,blob:file,created:Date.now()});
+    tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+   });
+  }
+  db.close();status.textContent='ფაილები შენახულია ამ მოწყობილობაზე ✓';await renderMedia();
+ }catch(err){status.textContent='შენახვა ვერ მოხერხდა. შესაძლოა მოწყობილობის მეხსიერება არასაკმარისია.'}
+ ev.target.value='';
+}
+async function getMedia(){
+ const db=await mediaDB();
+ return await new Promise((resolve,reject)=>{
+  const tx=db.transaction(MEDIA_STORE,'readonly'),req=tx.objectStore(MEDIA_STORE).getAll();
+  req.onsuccess=()=>{db.close();resolve(req.result||[])};req.onerror=()=>{db.close();reject(req.error)};
+ });
+}
+async function renderMedia(){
+ const box=document.getElementById('mediaGallery');if(!box)return;
+ try{
+  const items=await getMedia();
+  if(!items.length){box.innerHTML='<p class="hint">ჯერ ფაილები არ დაგიმატებია.</p>';return}
+  box.innerHTML='';
+  items.forEach(item=>{
+   const card=document.createElement('article');card.className='character-card';
+   const name=document.createElement('b');name.textContent=item.name;card.appendChild(name);
+   const meta=document.createElement('p');meta.textContent=(item.kind==='image'?'სურათი':'ვიდეო')+' · '+(item.size/1024/1024).toFixed(1)+' MB';card.appendChild(meta);
+   const url=URL.createObjectURL(item.blob);
+   if(item.kind==='image'){const img=document.createElement('img');img.src=url;img.alt=item.name;img.style='width:100%;max-height:190px;object-fit:contain;border-radius:10px;margin-top:8px';card.appendChild(img)}
+   else{const video=document.createElement('video');video.src=url;video.controls=true;video.playsInline=true;video.style='width:100%;max-height:190px;border-radius:10px;margin-top:8px';card.appendChild(video)}
+   const down=document.createElement('button');down.className='btn secondary smallbtn';down.style.marginTop='10px';down.textContent='ჩამოტვირთვა';down.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(item.blob);a.download=item.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};card.appendChild(down);
+   const del=document.createElement('button');del.className='btn secondary smallbtn';del.style.marginTop='10px';del.style.marginLeft='6px';del.textContent='წაშლა';del.onclick=()=>deleteMedia(item.id);card.appendChild(del);
+   box.appendChild(card);
+  });
+ }catch(e){box.textContent='მედია ბიბლიოთეკის გახსნა ვერ მოხერხდა.'}
+}
+async function deleteMedia(id){
+ if(!confirm('წავშალოთ ეს ფაილი LUMORA-ს ბიბლიოთეკიდან?'))return;
+ const db=await mediaDB();
+ await new Promise((resolve,reject)=>{const tx=db.transaction(MEDIA_STORE,'readwrite');tx.objectStore(MEDIA_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+ db.close();renderMedia();
+}
+function makeCover(){
+ const title=document.getElementById('coverTitle').value.trim()||'LUMORA';
+ const subtitle=document.getElementById('coverSubtitle').value.trim()||'შენი ფანტაზია. შენი სერიალი.';
+ const c=document.createElement('canvas');c.width=1200;c.height=675;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,1200,675);g.addColorStop(0,'#17112d');g.addColorStop(.55,'#55327e');g.addColorStop(1,'#c17bd6');x.fillStyle=g;x.fillRect(0,0,c.width,c.height);
+ x.fillStyle='rgba(255,255,255,.08)';x.beginPath();x.arc(1030,120,250,0,Math.PI*2);x.fill();
+ x.fillStyle='#e6caff';x.font='bold 28px sans-serif';x.fillText('L U M O R A',80,115);
+ x.fillStyle='#ffffff';x.font='bold 76px sans-serif';let t=title;while(x.measureText(t).width>1040&&x.font.includes('76px'))x.font='bold 60px sans-serif';x.fillText(t,80,340,1040);
+ x.fillStyle='#f0e5ff';x.font='32px sans-serif';x.fillText(subtitle,84,410,1030);
+ x.fillStyle='rgba(255,255,255,.75)';x.font='20px sans-serif';x.fillText('STORY • CHARACTERS • MINI-SERIES',84,590);
+ c.toBlob(blob=>{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='lumora-cover.png';a.click();URL.revokeObjectURL(u)},'image/png');
+}
+function wait(ms){return new Promise(r=>setTimeout(r,ms))}
+function loadImageBlob(blob){return new Promise((resolve,reject)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>resolve({im,url:u});im.onerror=reject;im.src=u})}
+async function makeSlideshow(){
+ const status=document.getElementById('videoStatus');
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent='ამ ბრაუზერში ვიდეოს შექმნა მხარდაჭერილი არ არის.';return}
+ status.textContent='ვამზადებ ვიდეოს...';
+ try{
+  const images=(await getMedia()).filter(x=>x.kind==='image');
+  if(!images.length){status.textContent='ჯერ ატვირთე მინიმუმ ერთი სურათი.';return}
+  const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+  const ctx=canvas.getContext('2d');const stream=canvas.captureStream(24);
+  const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const stopped=new Promise(resolve=>recorder.onstop=resolve);recorder.start();
+  const seconds=Number(document.getElementById('slideDuration').value)||3;
+  for(const item of images){
+   const loaded=await loadImageBlob(item.blob),im=loaded.im;
+   const scale=Math.max(canvas.width/im.width,canvas.height/im.height),w=im.width*scale,h=im.height*scale;
+   ctx.fillStyle='#100b1d';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
+   ctx.fillStyle='rgba(10,7,20,.48)';ctx.fillRect(0,canvas.height-90,canvas.width,90);
+   ctx.fillStyle='#fff';ctx.font='28px sans-serif';ctx.fillText(item.name.slice(0,55),36,canvas.height-36);
+   await wait(seconds*1000);URL.revokeObjectURL(loaded.url);
+  }
+  recorder.stop();await stopped;stream.getTracks().forEach(t=>t.stop());
+  const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='lumora-slideshow.webm';a.click();URL.revokeObjectURL(url);
+  status.textContent='ვიდეო მზადაა და ჩამოტვირთვა დაიწყო ✓';
+ }catch(e){status.textContent='ვიდეოს შექმნა ვერ მოხერხდა. სცადე ნაკლები ან უფრო მცირე ზომის სურათებით.'}
+}
+
+
+async function generateAIImage(){
+ const prompt=document.getElementById('aiImagePrompt').value.trim();
+ const status=document.getElementById('aiImageStatus'),button=document.getElementById('aiGenerateBtn'),result=document.getElementById('aiImageResult');
+ if(!prompt){status.textContent='ჯერ აღწერე, როგორი სურათი გინდა.';return}
+ button.disabled=true;status.textContent='AI ქმნის სურათს... ამას შეიძლება ცოტა დრო დასჭირდეს.';result.innerHTML='';
+ try{
+  const response=await fetch('/api/generate-image',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,orientation:document.getElementById('aiImageSize').value})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'სურათის შექმნა ვერ მოხერხდა.');
+  const img=document.createElement('img');img.src=data.dataURI;img.alt='LUMORA AI generated image';img.style='display:block;width:100%;max-width:760px;max-height:620px;object-fit:contain;border-radius:14px;border:1px solid var(--line)';
+  result.appendChild(img);
+  const actions=document.createElement('div');actions.className='tools';actions.style.marginTop='10px';
+  const save=document.createElement('button');save.className='btn';save.textContent='მედია ბიბლიოთეკაში შენახვა';save.onclick=()=>saveGeneratedImage(data.dataURI);
+  const download=document.createElement('button');download.className='btn secondary';download.textContent='ჩამოტვირთვა';download.onclick=()=>downloadDataURI(data.dataURI,'lumora-ai-image.jpg');
+  actions.append(save,download);result.appendChild(actions);
+  status.textContent='სურათი მზადაა ✓';
+ }catch(e){status.textContent=e.message||'შეცდომა. გადაამოწმე, ჩართულია თუ არა Cloudflare AI.'}
+ finally{button.disabled=false}
+}
+function downloadDataURI(uri,name){
+ const a=document.createElement('a');a.href=uri;a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+async function saveGeneratedImage(dataURI){
+ try{
+  const res=await fetch(dataURI),blob=await res.blob(),db=await mediaDB();
+  await new Promise((resolve,reject)=>{const tx=db.transaction(MEDIA_STORE,'readwrite');tx.objectStore(MEDIA_STORE).add({name:'lumora-ai-'+Date.now()+'.jpg',type:'image/jpeg',kind:'image',size:blob.size,blob,created:Date.now()});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+  db.close();await renderMedia();document.getElementById('aiImageStatus').textContent='სურათი შენახულია მედია ბიბლიოთეკაში ✓';
+ }catch(e){document.getElementById('aiImageStatus').textContent='სურათის ბიბლიოთეკაში შენახვა ვერ მოხერხდა.'}
+}
+
+function scrollToStudio(){document.getElementById('studio').scrollIntoView({behavior:'smooth'})}renderProjects();renderCharacters();restoreDraft();renderMedia();['title','idea','genre','hero','count'].forEach(id=>document.getElementById(id).addEventListener('input',saveDraft));
+</script></body></html>
