@@ -241,26 +241,42 @@ async function generateAIImage(){
 function downloadDataURI(uri,name){
  const a=document.createElement('a');a.href=uri;a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
+async function blobFingerprint(blob){
+ const bytes=await blob.arrayBuffer();
+ const digest=await crypto.subtle.digest('SHA-256',bytes);
+ return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
 async function saveGeneratedImage(dataURI,button,feedback){
  if(button.disabled)return;
- button.disabled=true;button.textContent='ინახება...';feedback.textContent='სურათი ინახება ამ მოწყობილობის ბიბლიოთეკაში...';
+ button.disabled=true;button.textContent='მოწმდება...';feedback.textContent='ვამოწმებ, ხომ არ არის ეს ფოტო უკვე შენახული...';
  let db;
  try{
   const res=await fetch(dataURI);
   if(!res.ok)throw new Error('სურათის მონაცემების წაკითხვა ვერ მოხერხდა.');
   const blob=await res.blob();
   if(!blob.size)throw new Error('სურათის ფაილი ცარიელია.');
+  const fingerprint=await blobFingerprint(blob);
+  const existing=await getMedia();
+  for(const item of existing){
+   if(item.kind!=='image'||!item.blob)continue;
+   const savedFingerprint=item.fingerprint||await blobFingerprint(item.blob);
+   if(savedFingerprint===fingerprint){
+    feedback.textContent='ეს ფოტო უკვე შენახულია — დუბლიკატი არ დაემატა.';
+    document.getElementById('aiImageStatus').textContent='ეს ფოტო უკვე არის მედია ბიბლიოთეკაში ✓';
+    return;
+   }
+  }
   db=await mediaDB();
   await new Promise((resolve,reject)=>{
    const tx=db.transaction(MEDIA_STORE,'readwrite');
-   tx.objectStore(MEDIA_STORE).add({name:'lumora-ai-'+Date.now()+'.jpg',type:blob.type||'image/jpeg',kind:'image',size:blob.size,blob,created:Date.now()});
+   tx.objectStore(MEDIA_STORE).add({name:'lumora-ai-'+Date.now()+'.jpg',type:blob.type||'image/jpeg',kind:'image',size:blob.size,blob,fingerprint,created:Date.now()});
    tx.oncomplete=resolve;
    tx.onerror=()=>reject(tx.error||new Error('ბრაუზერის საცავში შენახვა ვერ მოხერხდა.'));
    tx.onabort=()=>reject(tx.error||new Error('ბრაუზერის საცავმა შენახვა გააუქმა.'));
   });
   await renderMedia();
-  feedback.textContent='✓ სურათი შენახულია მედია ბიბლიოთეკაში.';
-  document.getElementById('aiImageStatus').textContent='სურათი შენახულია მედია ბიბლიოთეკაში ✓';
+  feedback.textContent='✓ ახალი ფოტო შენახულია მედია ბიბლიოთეკაში.';
+  document.getElementById('aiImageStatus').textContent='ახალი ფოტო შენახულია მედია ბიბლიოთეკაში ✓';
  }catch(e){
   feedback.textContent=(e&&e.name==='QuotaExceededError')?'ტელეფონის ბრაუზერის საცავი სავსეა. გაათავისუფლე ადგილი და სცადე თავიდან.':'შენახვა ვერ მოხერხდა: '+(e&&e.message?e.message:'ბრაუზერის საცავთან შეცდომაა.');
  }finally{
