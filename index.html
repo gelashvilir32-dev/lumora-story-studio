@@ -47,7 +47,7 @@ main{max-width:1120px;margin:auto;padding:40px 22px}.hero{padding:55px 0 40px;ma
 <p class="hint">ეს არის დიზაინის გენერატორი და არა AI სურათის გენერაცია.</p>
 </div>
 </div>
-<h3 style="margin-top:24px">ჩემი მედია ბიბლიოთეკა</h3><div id="mediaGallery" class="character-grid"><p class="hint">ჯერ ფაილები არ დაგიმატებია.</p></div>
+<h3 style="margin-top:24px">ჩემი მედია ბიბლიოთეკა</h3><button class="btn secondary" style="margin:8px 0" onclick="cleanupDuplicateAIImages()">AI ფოტოების დუბლიკატების გასუფთავება</button><p id="duplicateCleanupStatus" class="status" aria-live="polite"></p><div id="mediaGallery" class="character-grid"><p class="hint">ჯერ ფაილები არ დაგიმატებია.</p></div>
 <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px">
 <h3>🎞️ სურათებიდან ვიდეოს შექმნა</h3>
 <p class="hint">აირჩიე ატვირთული სურათები და შექმენი ჩამოსატვირთი WebM ვიდეო-სლაიდშოუ. ვიდეოში თითოეული სურათი დაახლოებით 3 წამით გამოჩნდება.</p>
@@ -166,6 +166,33 @@ async function renderMedia(){
    box.appendChild(card);
   });
  }catch(e){box.textContent='მედია ბიბლიოთეკის გახსნა ვერ მოხერხდა.'}
+}
+async function cleanupDuplicateAIImages(){
+ const status=document.getElementById('duplicateCleanupStatus');
+ status.textContent='ვამოწმებ AI ფოტოებს...';
+ let db;
+ try{
+  const items=await getMedia(),seen=new Set(),duplicates=[];
+  for(const item of items){
+   if(item.kind!=='image'||!item.name||!item.name.startsWith('lumora-ai-')||!item.blob)continue;
+   const fingerprint=item.fingerprint||await blobFingerprint(item.blob);
+   if(seen.has(fingerprint))duplicates.push(item.id);
+   else seen.add(fingerprint);
+  }
+  if(!duplicates.length){status.textContent='ერთნაირი AI ფოტოები ვერ ვიპოვე.';return}
+  if(!confirm('ნაპოვნია '+duplicates.length+' დუბლიკატი AI ფოტო. თითოეული ერთნაირი ფოტოდან ერთს დავტოვებ და დანარჩენებს წავშლი. გავაგრძელო?')){status.textContent='გასუფთავება გაუქმდა.';return}
+  db=await mediaDB();
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(MEDIA_STORE,'readwrite'),store=tx.objectStore(MEDIA_STORE);
+   duplicates.forEach(id=>store.delete(id));
+   tx.oncomplete=resolve;
+   tx.onerror=()=>reject(tx.error||new Error('დუბლიკატების წაშლა ვერ მოხერხდა.'));
+   tx.onabort=()=>reject(tx.error||new Error('ოპერაცია გაუქმდა.'));
+  });
+  await renderMedia();
+  status.textContent='გასუფთავდა: '+duplicates.length+' დუბლიკატი წაიშალა. თითოეული ფოტოდან ერთი შენარჩუნებულია ✓';
+ }catch(e){status.textContent='გასუფთავება ვერ მოხერხდა: '+(e&&e.message?e.message:'უცნობი შეცდომა')}
+ finally{if(db)db.close()}
 }
 async function deleteMedia(id){
  if(!confirm('წავშალოთ ეს ფაილი LUMORA-ს ბიბლიოთეკიდან?'))return;
