@@ -1,4 +1,5 @@
 const MODEL = "@cf/black-forest-labs/flux-1-schnell";
+const TRANSLATION_MODEL = "@cf/meta/m2m100-1.2b";
 const recentRequests = new Map();
 
 function json(data, status = 200) {
@@ -41,13 +42,28 @@ export default {
       const rawPrompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
       const orientation = ["square", "portrait", "landscape"].includes(body.orientation) ? body.orientation : "square";
       const orientationHint = orientation === "portrait" ? " Portrait composition, vertical framing." : orientation === "landscape" ? " Landscape composition, wide horizontal framing." : " Square composition.";
-      const prompt = rawPrompt + orientationHint;
       if (!rawPrompt || rawPrompt.length > 1800) return json({ error: "აღწერა აუცილებელია და 1800 სიმბოლოზე ნაკლები უნდა იყოს." }, 400);
       if (!env.AI) return json({ error: "Cloudflare Workers AI ჯერ არ არის ჩართული ამ Worker-ზე." }, 503);
 
       try {
+        // Flux follows English prompts more reliably. Translate Georgian descriptions first.
+        let imagePrompt = rawPrompt;
+        if (/[\u10A0-\u10FF]/.test(rawPrompt)) {
+          const translation = await env.AI.run(TRANSLATION_MODEL, {
+            text: rawPrompt,
+            source_lang: "ka",
+            target_lang: "en",
+          });
+          imagePrompt = typeof translation?.translated_text === "string"
+            ? translation.translated_text.trim()
+            : "";
+          if (!imagePrompt) {
+            return json({ error: "ქართული აღწერის თარგმნა ვერ მოხერხდა. სცადე თავიდან ან აღწერა ინგლისურად დაწერე." }, 502);
+          }
+        }
+
         const result = await env.AI.run(MODEL, {
-          prompt,
+          prompt: imagePrompt + orientationHint,
           steps: 4,
         });
         if (!result || !result.image) return json({ error: "AI-მ სურათი ვერ დააბრუნა. მოგვიანებით სცადე." }, 502);
