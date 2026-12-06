@@ -3,6 +3,7 @@
   "name": "lumora-story-studio-26",
   "main": "./worker.js",
   "compatibility_date": "2026-12-05",
+  "preview_urls": true,
   "ai": {
     "binding": "AI"
   },
