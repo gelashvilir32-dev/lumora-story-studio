@@ -50,7 +50,9 @@ main{max-width:1120px;margin:auto;padding:40px 22px}.hero{padding:55px 0 40px;ma
 <h3 style="margin-top:24px">ჩემი მედია ბიბლიოთეკა</h3><button class="btn secondary" style="margin:8px 0" onclick="cleanupDuplicateAIImages()">AI ფოტოების დუბლიკატების გასუფთავება</button><p id="duplicateCleanupStatus" class="status" aria-live="polite"></p><div id="mediaGallery" class="character-grid"><p class="hint">ჯერ ფაილები არ დაგიმატებია.</p></div>
 <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px">
 <h3>🎞️ სურათებიდან ვიდეოს შექმნა</h3>
-<p class="hint">აირჩიე ატვირთული სურათები და შექმენი ჩამოსატვირთი WebM ვიდეო-სლაიდშოუ. ვიდეოში თითოეული სურათი დაახლოებით 3 წამით გამოჩნდება.</p>
+<p class="hint">მედია ბიბლიოთეკაში მონიშნე კონკრეტული ფოტო(ები), შემდეგ შექმენი მხოლოდ მონიშნული ფოტოებისგან სლაიდშოუ. ერთი მონიშნული ფოტო ნიშნავს ერთ ფოტოს ვიდეოში.</p>
+<p id="videoSelectionStatus" class="status" aria-live="polite">მონიშნული ფოტო: 0</p>
+<button class="btn secondary smallbtn" type="button" onclick="clearVideoImageSelection()">მონიშვნის გასუფთავება</button>
 <label>სლაიდშოუს ხანგრძლივობა თითო სურათზე</label><select id="slideDuration"><option value="2">2 წამი</option><option value="3" selected>3 წამი</option><option value="5">5 წამი</option></select>
 <button class="btn" onclick="makeSlideshow()">ვიდეოს შექმნა და ჩამოტვირთვა</button><p id="videoStatus" class="status"></p>
 </div>
@@ -116,6 +118,21 @@ function restoreDraft(){try{const d=JSON.parse(localStorage.getItem('lumoraDraft
 
 // LUMORA Media Studio — IndexedDB keeps uploaded media separate from story text.
 const MEDIA_DB='lumoraMediaDB', MEDIA_STORE='files';
+const selectedVideoImageIds=new Set();
+function updateVideoSelectionStatus(){
+ const el=document.getElementById('videoSelectionStatus');
+ if(el)el.textContent='მონიშნული ფოტო: '+selectedVideoImageIds.size;
+}
+function toggleVideoImageSelection(id,button){
+ if(selectedVideoImageIds.has(id)){selectedVideoImageIds.delete(id);button.textContent='ამ ფოტოს არჩევა';button.classList.remove('selected-media')}
+ else{selectedVideoImageIds.add(id);button.textContent='✓ არჩეულია';button.classList.add('selected-media')}
+ updateVideoSelectionStatus();
+}
+function clearVideoImageSelection(){
+ selectedVideoImageIds.clear();
+ renderMedia();
+ updateVideoSelectionStatus();
+}
 function mediaDB(){
  return new Promise((resolve,reject)=>{
   const req=indexedDB.open(MEDIA_DB,1);
@@ -158,6 +175,12 @@ async function renderMedia(){
    const card=document.createElement('article');card.className='character-card';
    const name=document.createElement('b');name.textContent=item.name;card.appendChild(name);
    const meta=document.createElement('p');meta.textContent=(item.kind==='image'?'სურათი':'ვიდეო')+' · '+(item.size/1024/1024).toFixed(1)+' MB';card.appendChild(meta);
+   if(item.kind==='image'){
+    const choose=document.createElement('button');choose.type='button';choose.className='btn secondary smallbtn';choose.style.marginTop='8px';
+    choose.textContent=selectedVideoImageIds.has(item.id)?'✓ არჩეულია':'ამ ფოტოს არჩევა';
+    if(selectedVideoImageIds.has(item.id))choose.classList.add('selected-media');
+    choose.onclick=()=>toggleVideoImageSelection(item.id,choose);card.appendChild(choose);
+   }
    const url=URL.createObjectURL(item.blob);
    if(item.kind==='image'){const img=document.createElement('img');img.src=url;img.alt=item.name;img.style='width:100%;max-height:190px;object-fit:contain;border-radius:10px;margin-top:8px';card.appendChild(img)}
    else{const video=document.createElement('video');video.src=url;video.controls=true;video.playsInline=true;video.style='width:100%;max-height:190px;border-radius:10px;margin-top:8px';card.appendChild(video)}
@@ -219,8 +242,8 @@ async function makeSlideshow(){
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent='ამ ბრაუზერში ვიდეოს შექმნა მხარდაჭერილი არ არის.';return}
  status.textContent='ვამზადებ ვიდეოს...';
  try{
-  const images=(await getMedia()).filter(x=>x.kind==='image');
-  if(!images.length){status.textContent='ჯერ ატვირთე მინიმუმ ერთი სურათი.';return}
+  const images=(await getMedia()).filter(x=>x.kind==='image'&&selectedVideoImageIds.has(x.id));
+  if(!images.length){status.textContent='ჯერ მედია ბიბლიოთეკაში მონიშნე ერთი კონკრეტული ფოტო.';return}
   const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
   const ctx=canvas.getContext('2d');const stream=canvas.captureStream(24);
   const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
@@ -238,7 +261,7 @@ async function makeSlideshow(){
   }
   recorder.stop();await stopped;stream.getTracks().forEach(t=>t.stop());
   const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='lumora-slideshow.webm';a.click();URL.revokeObjectURL(url);
+  a.href=url;a.download='lumora-selected-photos-slideshow.webm';a.click();URL.revokeObjectURL(url);
   status.textContent='ვიდეო მზადაა და ჩამოტვირთვა დაიწყო ✓';
  }catch(e){status.textContent='ვიდეოს შექმნა ვერ მოხერხდა. სცადე ნაკლები ან უფრო მცირე ზომის სურათებით.'}
 }
