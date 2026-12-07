@@ -28,3 +28,10 @@ test("privacy page explains local storage and Cloudflare AI processing", () => {
   assert.match(privacy, /Cloudflare Workers AI/);
   assert.match(privacy, /საკონტაქტო ინფორმაცია/);
 });
+
+test("latest generated story is auto-saved and restored after reload", () => {
+  assert.match(html, /localStorage\.setItem\('lumoraLastStory'/);
+  assert.match(html, /localStorage\.getItem\('lumoraLastStory'/);
+  assert.match(html, /function renderLastStory\(last\)/);
+  assert.match(html, /შენი ისტორია AI-მ შექმნა და ავტომატურად შეინახა ამ ბრაუზერში/);
+});
