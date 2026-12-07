@@ -35,3 +35,9 @@ test("latest generated story is auto-saved and restored after reload", () => {
   assert.match(html, /function renderLastStory\(last\)/);
   assert.match(html, /შენი ისტორია AI-მ შექმნა და ავტომატურად შეინახა ამ ბრაუზერში/);
 });
+
+test("sitemap lists the homepage and privacy notice", async () => {
+  const sitemap = await readFile(new URL("../sitemap.xml", import.meta.url), "utf8");
+  assert.match(sitemap, /https:\/\/lumora-story-studio-26\.gelashvilir32\.workers\.dev\//);
+  assert.match(sitemap, /privacy\.html/);
+});
