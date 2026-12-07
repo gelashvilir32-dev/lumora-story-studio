@@ -110,8 +110,12 @@ export default {
           }
         }
 
+        const finalPrompt = (imagePrompt + orientationHint).trim();
+        if (finalPrompt.length > 2048) {
+          return json({ error: "აღწერა ძალიან გრძელია თარგმნის შემდეგ. შეამოკლე ტექსტი და სცადე თავიდან." }, 400);
+        }
         const result = await env.AI.run(MODEL, {
-          prompt: imagePrompt + orientationHint,
+          prompt: finalPrompt,
           steps: 4,
         });
         if (!result || !result.image) return json({ error: "AI-მ სურათი ვერ დააბრუნა. მოგვიანებით სცადე." }, 502);
