@@ -111,9 +111,10 @@ async function createStory(){
   const data=await response.json();if(!response.ok)throw new Error(data.error||'ისტორიის შექმნა ვერ მოხერხდა.');
   const storyText=String(data.story||'').trim();if(!storyText)throw new Error('AI-მ ცარიელი პასუხი დააბრუნა.');
   const lastStory={title,idea,genre,hero,count,story:storyText,saved:false};
-  try{localStorage.setItem('lumoraLastStory',JSON.stringify(lastStory));}catch(e){}
+  let lastStoryStored=false;
+  try{localStorage.setItem('lumoraLastStory',JSON.stringify(lastStory));lastStoryStored=true;}catch(e){}
   renderLastStory(lastStory);
-  status.textContent='შენი ისტორია AI-მ შექმნა და ავტომატურად შეინახა ამ ბრაუზერში ✓';
+  status.textContent=lastStoryStored?'შენი ისტორია AI-მ შექმნა და ავტომატურად შეინახა ამ ბრაუზერში ✓':'ისტორია შეიქმნა, მაგრამ ავტომატური შენახვა ვერ მოხერხდა — პროექტი ცალკე შეინახე.';
  }catch(e){
   output.innerHTML='<p class="hint">ისტორიის შექმნა ვერ მოხერხდა. შეგიძლია ცოტა ხანში თავიდან სცადო.</p>';status.textContent=e.message||'შეცდომა. გადაამოწმე Workers AI-ის ხელმისაწვდომობა.';
  }finally{if(button)button.disabled=false}
