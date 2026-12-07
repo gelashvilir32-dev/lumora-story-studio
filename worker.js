@@ -53,10 +53,16 @@ export default {
             { role: "system", content: "შენ ხარ გამოცდილი ქართველი სცენარისტი. წერე გამართული, ბუნებრივი ქართულით. მიჰყევი მომხმარებლის იდეას, შეინარჩუნე სახელები და ძირითადი ჩანაფიქრი. შექმენი ორიგინალური, თანმიმდევრული და ემოციური სიუჟეტი. არ ახსენო, რომ AI ხარ." },
             { role: "user", content: "შექმენი ორიგინალური მინი-სერიალის სრული მონახაზი ქართულად.\nსათაური: " + title + "\nჟანრი: " + genre + "\nმთავარი გმირი: " + hero + "\nეპიზოდები: " + count + "\nმომხმარებლის იდეა:\n" + idea + "\n\nდაწერე მოკლე აღწერა, გმირის მიზანი და ზუსტად " + count + " ეპიზოდი. თითოეულ ეპიზოდს ჰქონდეს სათაური და 3-5 წინადადებიანი შინაარსი. ეპიზოდები ლოგიკურად დააკავშირე და დაასრულე ძლიერი ფინალით. მოერიდე ზოგად შაბლონურ ფრაზებს." }
           ],
-          max_tokens: 2600,
+          max_completion_tokens: 2600,
           temperature: 0.75
         });
-        const story = typeof result?.response === "string" ? result.response.trim() : typeof result?.result?.response === "string" ? result.result.response.trim() : "";
+        const story = typeof result?.response === "string"
+          ? result.response.trim()
+          : typeof result?.choices?.[0]?.message?.content === "string"
+            ? result.choices[0].message.content.trim()
+            : typeof result?.result?.response === "string"
+              ? result.result.response.trim()
+              : "";
         if (!story) return json({ error: "AI-მ ისტორიის ტექსტი ვერ დააბრუნა. სცადე მოგვიანებით." }, 502);
         return json({ story });
       } catch (error) {
