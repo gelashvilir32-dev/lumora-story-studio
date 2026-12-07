@@ -1,0 +1,11 @@
+node_modules/
+.git/
+worker.js
+wrangler.jsonc
+.assetsignore
+package.json
+bun.lock
+README*
+*.zip
+.github/
+tests/
