@@ -50,13 +50,13 @@ main{max-width:1120px;margin:auto;padding:40px 22px}.hero{padding:55px 0 40px;ma
 <h3 style="margin-top:24px">ჩემი მედია ბიბლიოთეკა</h3><button class="btn secondary" style="margin:8px 0" onclick="cleanupDuplicateAIImages()">AI ფოტოების დუბლიკატების გასუფთავება</button><p id="duplicateCleanupStatus" class="status" aria-live="polite"></p><div id="mediaGallery" class="character-grid"><p class="hint">ჯერ ფაილები არ დაგიმატებია.</p></div>
 <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:18px">
 <h3>🎞️ სურათებიდან ვიდეოს შექმნა</h3>
-<p class="hint">მედია ბიბლიოთეკაში მონიშნე კონკრეტული ფოტო(ები), შემდეგ შექმენი მხოლოდ მონიშნული ფოტოებისგან სლაიდშოუ. ერთი მონიშნული ფოტო ნიშნავს ერთ ფოტოს ვიდეოში.</p>
+<p class="hint">მედია ბიბლიოთეკაში მონიშნე ზუსტად ერთი ფოტო. LUMORA შექმნის მოკლე ვიდეოს ნელი მიახლოებისა და კამერის მოძრაობის ეფექტით. ეს ჯერ არ არის AI-ით პერსონაჟის ანიმაცია.</p>
 <p id="videoSelectionStatus" class="status" aria-live="polite">მონიშნული ფოტო: 0</p>
 <label for="videoPrompt">როგორი ვიდეო გინდა?</label>
 <textarea id="videoPrompt" rows="3" placeholder="მაგალითად: გოგონა ნელა იღიმის, თმა ქარში ირხევა, კამერა ნელა უახლოვდება..."></textarea>
-<p class="hint">აღწერე სასურველი მოძრაობა და სცენა. ამ ეტაპზე ტექსტი შეინახება როგორც ვიდეოს ინსტრუქცია; AI-ით ნამდვილი მოძრაობის შექმნა ჯერ არ არის დაკავშირებული.</p>
+<p class="hint">ეს ველი ინახავს შენს სურვილს. ამ უფასო ვერსიაში ტექსტი ჯერ ვერ აცოცხლებს პერსონაჟს; „მარცხნივ“ ან „მარჯვნივ“ სიტყვა კამერის მიმართულებას ცვლის. ნამდვილი AI მოძრაობა ცალკე სერვისს მოითხოვს.</p>
 <button class="btn secondary smallbtn" type="button" onclick="clearVideoImageSelection()">მონიშვნის გასუფთავება</button>
-<label>სლაიდშოუს ხანგრძლივობა თითო სურათზე</label><select id="slideDuration"><option value="2">2 წამი</option><option value="3" selected>3 წამი</option><option value="5">5 წამი</option></select>
+<label>ვიდეოს ხანგრძლივობა</label><select id="slideDuration"><option value="2">2 წამი</option><option value="3" selected>3 წამი</option><option value="5">5 წამი</option></select>
 <button class="btn" onclick="makeSlideshow()">ვიდეოს შექმნა და ჩამოტვირთვა</button><p id="videoStatus" class="status"></p>
 </div>
 </section>
@@ -244,29 +244,53 @@ async function makeSlideshow(){
  const status=document.getElementById('videoStatus');
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status.textContent='ამ ბრაუზერში ვიდეოს შექმნა მხარდაჭერილი არ არის.';return}
  status.textContent='ვამზადებ ვიდეოს...';
+ let loaded=null,stream=null;
  try{
   const images=(await getMedia()).filter(x=>x.kind==='image'&&selectedVideoImageIds.has(x.id));
-  if(!images.length){status.textContent='ჯერ მედია ბიბლიოთეკაში მონიშნე ერთი კონკრეტული ფოტო.';return}
+  if(images.length!==1){status.textContent='აირჩიე ზუსტად ერთი ფოტო — ამ უფასო ეფექტში ერთ ფოტოს ვამოძრავებთ.';return}
+  loaded=await loadImageBlob(images[0].blob);
+  const im=loaded.im;
   const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
-  const ctx=canvas.getContext('2d');const stream=canvas.captureStream(24);
+  const ctx=canvas.getContext('2d');
+  stream=canvas.captureStream(24);
   const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
   const recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  const stopped=new Promise(resolve=>recorder.onstop=resolve);recorder.start();
+  const stopped=new Promise(resolve=>recorder.onstop=resolve);
   const seconds=Number(document.getElementById('slideDuration').value)||3;
-  for(const item of images){
-   const loaded=await loadImageBlob(item.blob),im=loaded.im;
-   const scale=Math.max(canvas.width/im.width,canvas.height/im.height),w=im.width*scale,h=im.height*scale;
-   ctx.fillStyle='#100b1d';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,(canvas.width-w)/2,(canvas.height-h)/2,w,h);
-   ctx.fillStyle='rgba(10,7,20,.48)';ctx.fillRect(0,canvas.height-90,canvas.width,90);
-   ctx.fillStyle='#fff';ctx.font='28px sans-serif';ctx.fillText(item.name.slice(0,55),36,canvas.height-36);
-   await wait(seconds*1000);URL.revokeObjectURL(loaded.url);
+  const duration=seconds*1000;
+  const prompt=(document.getElementById('videoPrompt').value||'').toLowerCase();
+  const direction=prompt.includes('მარცხნივ')?-1:prompt.includes('მარჯვნივ')?1:0;
+  const baseScale=Math.max(canvas.width/im.width,canvas.height/im.height);
+  const baseW=im.width*baseScale,baseH=im.height*baseScale;
+  const extraX=Math.max(0,(baseW-canvas.width)/2),extraY=Math.max(0,(baseH-canvas.height)/2);
+  let began=0,raf=0;
+  function draw(now){
+   if(!began)began=now;
+   const p=Math.min(1,(now-began)/duration);
+   const zoom=1+0.12*p;
+   const w=baseW*zoom,h=baseH*zoom;
+   const maxX=Math.max(0,(w-canvas.width)/2),maxY=Math.max(0,(h-canvas.height)/2);
+   const pan=direction===0?Math.sin(p*Math.PI)*0.12:direction*0.18;
+   const x=(canvas.width-w)/2+maxX*pan;
+   const y=(canvas.height-h)/2-maxY*0.10*p;
+   ctx.fillStyle='#100b1d';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(im,x,y,w,h);
+   if(p<1)raf=requestAnimationFrame(draw);
+   else {cancelAnimationFrame(raf);recorder.stop()}
   }
-  recorder.stop();await stopped;stream.getTracks().forEach(t=>t.stop());
-  const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='lumora-selected-photos-slideshow.webm';a.click();URL.revokeObjectURL(url);
-  status.textContent='ვიდეო მზადაა და ჩამოტვირთვა დაიწყო ✓';
- }catch(e){status.textContent='ვიდეოს შექმნა ვერ მოხერხდა. სცადე ნაკლები ან უფრო მცირე ზომის სურათებით.'}
+  recorder.start();
+  raf=requestAnimationFrame(draw);
+  await stopped;
+  stream.getTracks().forEach(t=>t.stop());stream=null;
+  const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'});
+  if(!blob.size)throw new Error('ვიდეო ცარიელია.');
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='lumora-photo-motion.webm';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+  status.textContent='ვიდეო მზადაა ✓ ეს არის ფოტოზე კამერის ნელი მიახლოების ეფექტი და არა AI-ით პერსონაჟის გაცოცხლება.';
+ }catch(e){status.textContent='ვიდეოს შექმნა ვერ მოხერხდა: '+(e&&e.message?e.message:'სცადე თავიდან.')}
+ finally{if(stream)stream.getTracks().forEach(t=>t.stop());if(loaded&&loaded.url)URL.revokeObjectURL(loaded.url)}
 }
 
 
