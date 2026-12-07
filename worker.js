@@ -27,6 +27,42 @@ export default {
       }, ok ? 200 : 503);
     }
 
+    if (url.pathname === "/api/generate-story" && request.method === "POST") {
+      const origin = request.headers.get("Origin");
+      if (origin !== url.origin) return json({ error: "არასწორი მოთხოვნის წყარო." }, 403);
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const now = Date.now();
+      const previous = recentRequests.get("story:" + ip) || [];
+      const recent = previous.filter((t) => now - t < 60_000);
+      if (recent.length >= 3) return json({ error: "ძალიან ბევრი მოთხოვნაა. ერთი წუთის შემდეგ სცადე." }, 429);
+      recent.push(now);
+      recentRequests.set("story:" + ip, recent);
+      if (!env.AI) return json({ error: "Cloudflare Workers AI ჯერ არ არის ჩართული." }, 503);
+      let body;
+      try { body = await request.json(); }
+      catch { return json({ error: "მოთხოვნის ფორმატი არასწორია." }, 400); }
+      const idea = typeof body.idea === "string" ? body.idea.trim() : "";
+      const title = typeof body.title === "string" ? body.title.trim().slice(0, 100) : "ჩემი სერიალი";
+      const genre = typeof body.genre === "string" ? body.genre.trim().slice(0, 60) : "დრამა";
+      const hero = typeof body.hero === "string" ? body.hero.trim().slice(0, 160) : "მთავარი გმირი";
+      const count = [3, 5, 8].includes(Number(body.count)) ? Number(body.count) : 5;
+      if (!idea || idea.length > 2500) return json({ error: "იდეა აუცილებელია და 2500 სიმბოლოზე ნაკლები უნდა იყოს." }, 400);
+      try {
+        const result = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
+          messages: [
+            { role: "system", content: "შენ ხარ გამოცდილი ქართველი სცენარისტი. წერე გამართული, ბუნებრივი ქართულით. მიჰყევი მომხმარებლის იდეას, შეინარჩუნე სახელები და ძირითადი ჩანაფიქრი. შექმენი ორიგინალური, თანმიმდევრული და ემოციური სიუჟეტი. არ ახსენო, რომ AI ხარ." },
+            { role: "user", content: "შექმენი ორიგინალური მინი-სერიალის სრული მონახაზი ქართულად.\nსათაური: " + title + "\nჟანრი: " + genre + "\nმთავარი გმირი: " + hero + "\nეპიზოდები: " + count + "\nმომხმარებლის იდეა:\n" + idea + "\n\nდაწერე მოკლე აღწერა, გმირის მიზანი და ზუსტად " + count + " ეპიზოდი. თითოეულ ეპიზოდს ჰქონდეს სათაური და 3-5 წინადადებიანი შინაარსი. ეპიზოდები ლოგიკურად დააკავშირე და დაასრულე ძლიერი ფინალით. მოერიდე ზოგად შაბლონურ ფრაზებს." }
+          ],
+          max_tokens: 2600,
+          temperature: 0.75
+        });
+        const story = typeof result?.response === "string" ? result.response.trim() : typeof result?.result?.response === "string" ? result.result.response.trim() : "";
+        if (!story) return json({ error: "AI-მ ისტორიის ტექსტი ვერ დააბრუნა. სცადე მოგვიანებით." }, 502);
+        return json({ story });
+      } catch (error) {
+        return json({ error: "ისტორიის შექმნა დროებით ვერ შესრულდა. შესაძლოა AI-ის დღიური ლიმიტი ამოიწურა." }, 502);
+      }
+    }
     if (url.pathname === "/api/generate-image" && request.method === "POST") {
       // Only accept browser requests originating from this same site.
       const origin = request.headers.get("Origin");
