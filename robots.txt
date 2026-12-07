@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lumora-story-studio-26.workers.dev/sitemap.xml
