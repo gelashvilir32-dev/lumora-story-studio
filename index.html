@@ -110,14 +110,27 @@ async function createStory(){
   const response=await fetch('/api/generate-story',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title,idea,genre,hero,count})});
   const data=await response.json();if(!response.ok)throw new Error(data.error||'ისტორიის შექმნა ვერ მოხერხდა.');
   const storyText=String(data.story||'').trim();if(!storyText)throw new Error('AI-მ ცარიელი პასუხი დააბრუნა.');
-  output.innerHTML='<h3>'+esc(title)+'</h3><p><b>ჟანრი:</b> '+esc(genre)+' · <b>მთავარი გმირი:</b> '+esc(hero)+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.75">'+esc(storyText)+'</pre><button class="btn secondary" id="saveCurrentProject">პროექტის შენახვა</button>';
-  document.getElementById('saveCurrentProject').addEventListener('click',()=>saveProject(encodeURIComponent(title),encodeURIComponent(idea),encodeURIComponent(genre),encodeURIComponent(hero),String(count),storyText));
-  status.textContent='შენი ისტორია AI-მ შექმნა ✓';
+  const lastStory={title,idea,genre,hero,count,story:storyText,saved:false};
+  try{localStorage.setItem('lumoraLastStory',JSON.stringify(lastStory));}catch(e){}
+  renderLastStory(lastStory);
+  status.textContent='შენი ისტორია AI-მ შექმნა და ავტომატურად შეინახა ამ ბრაუზერში ✓';
  }catch(e){
   output.innerHTML='<p class="hint">ისტორიის შექმნა ვერ მოხერხდა. შეგიძლია ცოტა ხანში თავიდან სცადო.</p>';status.textContent=e.message||'შეცდომა. გადაამოწმე Workers AI-ის ხელმისაწვდომობა.';
  }finally{if(button)button.disabled=false}
 }
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderLastStory(last){
+ const output=document.getElementById('output');
+ output.innerHTML='<h3>'+esc(String(last.title||'ჩემი სერიალი'))+'</h3><p><b>ჟანრი:</b> '+esc(String(last.genre||''))+' · <b>მთავარი გმირი:</b> '+esc(String(last.hero||''))+'</p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.75">'+esc(String(last.story||''))+'</pre><button class="btn secondary" id="saveCurrentProject" '+(last.saved?'disabled':'')+'>'+(last.saved?'პროექტი შენახულია':'პროექტის შენახვა')+'</button>';
+ const button=document.getElementById('saveCurrentProject');
+ if(button&&!last.saved)button.addEventListener('click',()=>{
+  try{
+   saveProject(encodeURIComponent(String(last.title||'ჩემი სერიალი')),encodeURIComponent(String(last.idea||'')),encodeURIComponent(String(last.genre||'')),encodeURIComponent(String(last.hero||'')),String(last.count||5),String(last.story||''));
+   last.saved=true;localStorage.setItem('lumoraLastStory',JSON.stringify(last));
+   button.disabled=true;button.textContent='პროექტი შენახულია';
+  }catch(e){alert('პროექტის შენახვა ვერ მოხერხდა. ჩამოტვირთე სარეზერვო ასლი და სცადე თავიდან.')}
+ });
+}
 function saveProject(t,i,g,h,c,story=''){let arr=JSON.parse(localStorage.getItem('lumoraProjects')||'[]');arr.unshift({id:Date.now(),title:decodeURIComponent(t),idea:decodeURIComponent(i),genre:decodeURIComponent(g),hero:decodeURIComponent(h),count:+c,story:String(story||''),date:new Date().toLocaleDateString()});localStorage.setItem('lumoraProjects',JSON.stringify(arr));renderProjects();alert('პროექტი შენახულია ამ ბრაუზერში!')}
 function renderProjects(){
  let arr=JSON.parse(localStorage.getItem('lumoraProjects')||'[]');
@@ -136,7 +149,7 @@ function renderCharacters(){const a=JSON.parse(localStorage.getItem('lumoraChara
 function useCharacter(i){const c=JSON.parse(localStorage.getItem('lumoraCharacters')||'[]')[i];document.getElementById('hero').value=[c.name,c.trait].filter(Boolean).join(' — ');scrollToStudio()}
 function removeCharacter(i){const a=JSON.parse(localStorage.getItem('lumoraCharacters')||'[]');a.splice(i,1);localStorage.setItem('lumoraCharacters',JSON.stringify(a));renderCharacters()}
 function saveDraft(){const d={title:document.getElementById('title').value,idea:document.getElementById('idea').value,genre:document.getElementById('genre').value,hero:document.getElementById('hero').value,count:document.getElementById('count').value};try{localStorage.setItem('lumoraDraft',JSON.stringify(d));const s=document.getElementById('draftStatus');if(s)s.textContent='შავი მონახაზი ავტომატურად ინახება ✓'}catch(e){const s=document.getElementById('draftStatus');if(s)s.textContent='ავტომატური შენახვა ვერ მოხერხდა — შეამოწმე ბრაუზერის საცავი.'}}
-function restoreDraft(){try{const d=JSON.parse(localStorage.getItem('lumoraDraft')||'null');if(d)Object.keys(d).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=d[k]})}catch(e){}}
+function restoreDraft(){try{const d=JSON.parse(localStorage.getItem('lumoraDraft')||'null');if(d)Object.keys(d).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=d[k]});const last=JSON.parse(localStorage.getItem('lumoraLastStory')||'null');if(last&&last.story)renderLastStory(last)}catch(e){}}
 
 // LUMORA Media Studio — IndexedDB keeps uploaded media separate from story text.
 const MEDIA_DB='lumoraMediaDB', MEDIA_STORE='files';
