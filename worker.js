@@ -18,7 +18,13 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health" && request.method === "GET") {
-      return json({ ok: true, service: "LUMORA AI Image Studio" });
+      const bindings = { ai: Boolean(env.AI), assets: Boolean(env.ASSETS) };
+      const ok = bindings.ai && bindings.assets;
+      return json({
+        ok,
+        service: "LUMORA AI Image Studio",
+        bindings,
+      }, ok ? 200 : 503);
     }
 
     if (url.pathname === "/api/generate-image" && request.method === "POST") {
