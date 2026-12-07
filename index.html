@@ -52,6 +52,9 @@ main{max-width:1120px;margin:auto;padding:40px 22px}.hero{padding:55px 0 40px;ma
 <h3>🎞️ სურათებიდან ვიდეოს შექმნა</h3>
 <p class="hint">მედია ბიბლიოთეკაში მონიშნე კონკრეტული ფოტო(ები), შემდეგ შექმენი მხოლოდ მონიშნული ფოტოებისგან სლაიდშოუ. ერთი მონიშნული ფოტო ნიშნავს ერთ ფოტოს ვიდეოში.</p>
 <p id="videoSelectionStatus" class="status" aria-live="polite">მონიშნული ფოტო: 0</p>
+<label for="videoPrompt">როგორი ვიდეო გინდა?</label>
+<textarea id="videoPrompt" rows="3" placeholder="მაგალითად: გოგონა ნელა იღიმის, თმა ქარში ირხევა, კამერა ნელა უახლოვდება..."></textarea>
+<p class="hint">აღწერე სასურველი მოძრაობა და სცენა. ამ ეტაპზე ტექსტი შეინახება როგორც ვიდეოს ინსტრუქცია; AI-ით ნამდვილი მოძრაობის შექმნა ჯერ არ არის დაკავშირებული.</p>
 <button class="btn secondary smallbtn" type="button" onclick="clearVideoImageSelection()">მონიშვნის გასუფთავება</button>
 <label>სლაიდშოუს ხანგრძლივობა თითო სურათზე</label><select id="slideDuration"><option value="2">2 წამი</option><option value="3" selected>3 წამი</option><option value="5">5 წამი</option></select>
 <button class="btn" onclick="makeSlideshow()">ვიდეოს შექმნა და ჩამოტვირთვა</button><p id="videoStatus" class="status"></p>
