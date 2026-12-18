@@ -11,7 +11,7 @@ test("homepage has Georgian metadata and production canonical URL", () => {
   assert.match(html, /<link rel="canonical" href="https:\/\/lumora-story-studio-26\.gelashvilir32\.workers\.dev\/">/);
 });
 
-test("homepage connects story and image generation to Worker APIs", () => {
+test("mobile navigation remains visible and horizontally scrollable", () => {\n  assert.match(html, /@media\\(max-width:800px\\)[^}]*header\\{padding:12px 16px;display:block\\}/);\n  assert.match(html, /nav\\{display:flex;gap:12px;overflow-x:auto/);\n  assert.match(html, /nav a\\{display:inline-block;flex:0 0 auto/);\n});\n\ntest("homepage connects story and image generation to Worker APIs", () => {
   assert.match(html, /fetch\('\/api\/generate-story'/);
   assert.match(html, /fetch\('\/api\/generate-image'/);
   assert.match(html, /function saveProject\([^]*story:String\(story\|\|''\)/);
