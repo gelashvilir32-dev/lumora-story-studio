@@ -99,8 +99,14 @@ test("image endpoint translates Georgian prompt and returns image data", async (
     AI: {
       run: async (model, input) => {
         calls.push({ model, input });
-        if (model === "@cf/meta/m2m100-1.2b") return { translated_text: "A magical fairy-tale castle" };
-        if (model === "@cf/black-forest-labs/flux-1-schnell") return { image: "ZmFrZQ==" };
+        if (model === "@cf/zai-org/glm-4.7-flash") {
+          return { response: "A little girl wearing a red dress, standing in a flower-filled meadow, holding a bouquet of flowers." };
+        }
+        if (model === "@cf/black-forest-labs/flux-1-schnell") {
+          assert.match(input.prompt, /little girl wearing a red dress/);
+          assert.match(input.prompt, /Portrait composition/);
+          return { image: "ZmFrZQ==" };
+        }
         throw new Error("Unexpected model: " + model);
       },
     },
@@ -114,9 +120,10 @@ test("image endpoint translates Georgian prompt and returns image data", async (
   assert.equal(response.status, 200);
   assert.match((await response.json()).dataURI, /^data:image\/jpeg/);
   assert.deepEqual(calls.map((call) => call.model), [
-    "@cf/meta/m2m100-1.2b",
+    "@cf/zai-org/glm-4.7-flash",
     "@cf/black-forest-labs/flux-1-schnell",
   ]);
+  assert.match(calls[0].input.messages[1].content, /ზღაპრული სასახლე/);
 });
 
 test("unknown routes are served by static assets", async () => {
