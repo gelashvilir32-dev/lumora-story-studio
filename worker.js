@@ -94,19 +94,47 @@ export default {
       if (!env.AI) return json({ error: "Cloudflare Workers AI ჯერ არ არის ჩართული ამ Worker-ზე." }, 503);
 
       try {
-        // Flux follows English prompts more reliably. Translate Georgian descriptions first.
+        // Georgian prompts need more than literal translation: preserve every visual detail
+        // and rewrite them as a clear, image-model-friendly English prompt.
         let imagePrompt = rawPrompt;
         if (/[\u10A0-\u10FF]/.test(rawPrompt)) {
-          const translation = await env.AI.run(TRANSLATION_MODEL, {
-            text: rawPrompt,
-            source_lang: "ka",
-            target_lang: "en",
-          });
-          imagePrompt = typeof translation?.translated_text === "string"
-            ? translation.translated_text.trim()
-            : "";
+          try {
+            const enhanced = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
+              messages: [
+                {
+                  role: "system",
+                  content: "You are a professional visual prompt translator for FLUX. Translate Georgian into precise natural English and optimize it for image generation. Preserve every concrete detail exactly: subject, age, clothing, colors, objects, setting, action, mood, lighting, and composition. Do not omit, replace, invent, or reinterpret details. Do not add text, logos, watermarks, borders, or extra people. Return only one concise English image prompt, with no explanation or quotation marks."
+                },
+                {
+                  role: "user",
+                  content: "Translate and prepare this exact visual description for an image model. Keep all requested details: " + rawPrompt
+                }
+              ],
+              max_completion_tokens: 450,
+              temperature: 0.15
+            });
+            imagePrompt = typeof enhanced?.response === "string"
+              ? enhanced.response.trim()
+              : typeof enhanced?.choices?.[0]?.message?.content === "string"
+                ? enhanced.choices[0].message.content.trim()
+                : "";
+          } catch {
+            imagePrompt = "";
+          }
+
+          // Keep a multilingual translation fallback if the prompt-optimization model is unavailable.
           if (!imagePrompt) {
-            return json({ error: "ქართული აღწერის თარგმნა ვერ მოხერხდა. სცადე თავიდან ან აღწერა ინგლისურად დაწერე." }, 502);
+            const translation = await env.AI.run(TRANSLATION_MODEL, {
+              text: rawPrompt,
+              source_lang: "ka",
+              target_lang: "en",
+            });
+            imagePrompt = typeof translation?.translated_text === "string"
+              ? translation.translated_text.trim()
+              : "";
+          }
+          if (!imagePrompt) {
+            return json({ error: "ქართული აღწერის დამუშავება ვერ მოხერხდა. სცადე თავიდან." }, 502);
           }
         }
 
