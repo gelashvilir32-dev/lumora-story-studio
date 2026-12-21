@@ -2,9 +2,8 @@ name: Tests
 
 on:
   push:
-    branches: [main, worker-ai-config-preview]
+    branches: [main, worker-ai-config-preview, lumora-readiness-fixes]
   pull_request:
-    branches: [main]
 
 jobs:
   worker-tests:
